@@ -1,0 +1,6 @@
+(test
+ (name run_tests)
+ (modules test_student run_tests)
+ (flags
+  (:standard -w -32-33-37-27-26 -warn-error -a))
+ (libraries Ruse ounit2))

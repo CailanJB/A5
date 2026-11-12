@@ -1,0 +1,6 @@
+:def plus (lambda ((x : int) : (-> int int)) (lambda ((y : int) : int) (+ x y)))
+:def minus (lambda ((x : int) : (-> int int)) (lambda ((y : int) : int) (- x y)))
+:def times (lambda ((x : int) : (-> int int)) (lambda ((y : int) : int) (* x y)))
+:def lt (lambda ((x : int) : (-> int bool)) (lambda ((y : int) : bool) (< x y)))
+:def eql (lambda ((x : int) : (-> int bool)) (lambda ((y : int) : bool) (= x y)))
+:def equal (lambda ((x : atom) : (-> atom bool)) (lambda ((y : atom) : bool) (eq x y)))
