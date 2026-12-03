@@ -1,0 +1,52 @@
+type token =
+    VAR of string
+  | TYPEOF
+  | TRUE
+  | TIMES
+  | TIC
+  | STRING of string
+  | SND
+  | RIGHT
+  | QUIT
+  | PRINTAST
+  | PLUS
+  | OSQ
+  | OPAREN
+  | MIN
+  | MATCH
+  | LT
+  | LOAD
+  | LIST
+  | LEFT
+  | LAMBDA
+  | INTTY
+  | INTLIT of int
+  | IF
+  | FUN
+  | FST
+  | FALSE
+  | EVAL
+  | EQL
+  | EQ
+  | EOF
+  | EITHER
+  | DOT
+  | DEF
+  | CSQ
+  | CPAREN
+  | CONS
+  | COMMA
+  | COLON
+  | CASE
+  | BOOL
+  | ATOM
+  | ARROW
+val menhir_begin_marker : int
+val xv_typ : Ast.typ
+val xv_prog : Ast.command list
+val xv_param_list : (string * Ast.typ) list
+val xv_expr_list : Ast.expr list
+val xv_expr : Ast.expr
+val xv_com : Ast.command
+val xv_bop : Ast.bop
+val menhir_end_marker : int

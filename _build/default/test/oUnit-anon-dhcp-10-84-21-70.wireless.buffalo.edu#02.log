@@ -1,0 +1,24 @@
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: Start test 1:Single binding.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: Test 1:Single binding is successful.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: End test 1:Single binding.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: Start test 3:Storing multiple bindings.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: Test 3:Storing multiple bindings is successful.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: End test 3:Storing multiple bindings.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: Start test 5:immutable environement.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: Test 5:immutable environement is successful.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: End test 5:immutable environement.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: Start test 7:Shadowing other bindings.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: Test 7:Shadowing other bindings is successful.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: End test 7:Shadowing other bindings.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: Start test 9:unbounded_variable in empty env.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: Test 9:unbounded_variable in empty env is successful.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: End test 9:unbounded_variable in empty env.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: Start test 11:Variable shadowing.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: Test 11:Variable shadowing is successful.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: End test 11:Variable shadowing.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: Start test 13:Identifier v Atom test.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: Test 13:Identifier v Atom test is successful.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: End test 13:Identifier v Atom test.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: Start test 15:Missing env bindings.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: Test 15:Missing env bindings is successful.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#02 I: End test 15:Missing env bindings.

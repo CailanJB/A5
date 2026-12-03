@@ -1,0 +1,24 @@
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: Start test 0:empty env.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: Test 0:empty env is successful.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: End test 0:empty env.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: Start test 2:Key does not exist.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: Test 2:Key does not exist is successful.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: End test 2:Key does not exist.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: Start test 4:Shadowing.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: Test 4:Shadowing is successful.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: End test 4:Shadowing.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: Start test 6:compound types.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: Test 6:compound types is successful.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: End test 6:compound types.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: Start test 8:bounded_variable.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: Test 8:bounded_variable is successful.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: End test 8:bounded_variable.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: Start test 10:unbounded_variable in empty env.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: Test 10:unbounded_variable in empty env is successful.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: End test 10:unbounded_variable in empty env.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: Start test 12:compound type testing.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: Test 12:compound type testing is successful.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: End test 12:compound type testing.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: Start test 14:empty env lookup.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: Test 14:empty env lookup is successful.
+2026-12-03T19:50:32+00:00 dhcp-10-84-21-70.wireless.buffalo.edu#01 I: End test 14:empty env lookup.
