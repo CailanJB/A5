@@ -138,10 +138,175 @@ module TypeTester (T : Spec.TypeCheck) : Tests = struct
         let gamma = T.add_type_binding "x" Int T.empty_tenv in
         assert_equal (Some Int) (T.typeof gamma (Id "x"));
         assert_equal (Some Atom) (T.typeof gamma (Atomic "x")));
+      ]
 
+    let bop_tests = [
+      "Arithmetic_operations test" >:: (fun _ ->
+        assert_equal (Some Int) (type_of "(+ 88 23322)");
+        assert_equal (Some Int) (type_of "(- 88 23322)");
+        assert_equal (Some Int) (type_of "(* 88 -23322)");
+        assert_equal (Some Bool) (type_of "(< 88 23322)");
+        assert_equal (Some Bool) (type_of "(= 88 -23322)");
+        assert_equal (Some Bool) (type_of "(eq `GREETINGS `hello)");
+        assert_equal (Some Bool) (type_of "(eq `CSE305 `Yes)"));
+
+      "Edge cases with large nagtive integrs and 0" >:: (fun _ ->
+        assert_equal (Some Int) (type_of "(+ -882772 0)");
+        assert_equal (Some Int) (type_of "(- 0 -345)");
+        assert_equal (Some Int) (type_of "(* 0 23322)"));
+
+      "Test invalid combination of bop operators" >:: (fun _ ->
+        assert_equal None (type_of "(+ -882772 true)");
+        assert_equal None (type_of "(- 0 false)");
+        assert_equal None (type_of "(* `cse305 23322)");
+        assert_equal None (type_of "(+ false true)");
+        assert_equal None (type_of "(- 3 false)");
+        assert_equal None (type_of "(* `string false)");
+        assert_equal None (type_of "(eq `string false)");
+        assert_equal None (type_of "(eq 55 55)");
+        assert_equal None (type_of "(eq true false)");
+        assert_equal None (type_of "(eq 55 `string)"));
+        
+      "Testing nested operations" >:: (fun _ ->
+        assert_equal (Some Int) (type_of "(+ -882772 (* 0 3))");
+        assert_equal (Some Int) (type_of "(- (+ 0 5) (* -345 838))");
+        assert_equal (Some Bool) (type_of "(< (+ 4 5) (* 23322 1))");
+        assert_equal (Some Bool) (type_of "(= (+ 2 3) 5)"));
+      
+      "Testing Invalid nested operations" >:: (fun _ ->
+        assert_equal None (type_of "(+ -882772 (* true 3))");
+        assert_equal None (type_of "(- (< 0 5) (< -345 838))");
+        assert_equal None (type_of "(+ (= 4 5) (* 23322 1))");
+        assert_equal None (type_of "(< (+ true 3) false)"));
+
+      "Test with bounded variables" >:: (fun _ ->
+        let gamma = T.add_type_binding "x" Int T.empty_tenv in
+        let gamma = T.add_type_binding "y" Int gamma in
+        let gamma = T.add_type_binding "z" Bool gamma in
+       
+        assert_equal (Some Int) (T.typeof gamma (Binop (Plus, Id "x", Id "y")));
+        assert_equal (Some Bool) (T.typeof gamma (Binop(Lt, Id "x",Id "y" )));
+        assert_equal None (T.typeof gamma (Binop (Plus, Id "x", Id "z"))));
+
+        "Binary operations with unbounded variables" >:: (fun _ ->
+          
+          assert_equal None (type_of "(+ x 5)");
+          assert_equal None (type_of "(+ 2012 x)");
+          assert_equal None (type_of "(eq x `hello world enf of semester christmas)"));
+
+      ]
+    
+  let conditionals_test = [
+    "conditional_integers" >:: (fun _ ->
+      assert_equal (Some Int) (type_of "(if true 20 10)");
+      assert_equal (Some Int) (type_of "(if false 0 10)");
+      assert_equal (Some Atom) (type_of "(if true `hello `world)"));
+      
+     "conditional_integers returning booleans and non-bool conditions" >:: (fun _ ->
+      assert_equal (Some Bool) (type_of "(if true true false)");
+      assert_equal (Some Bool) (type_of "(if false false true)");
+      assert_equal None (type_of "(if x 10 20)");
+      assert_equal None (type_of "(if `hello 10 30");
+      assert_equal None (type_of "(if (+ 5 10) 10 20)"));
+
+      
+      "TestingInvalid branches" >:: (fun _ ->
+        assert_equal None (type_of "(if true 5 (+ false 3))");
+        assert_equal None (type_of "(if true x 5)");
+        assert_equal None (type_of "(if false 20 x)"));
+      
+      "Test expressions as conditions and nested conditionals" >::(fun _ ->
+        assert_equal (Some Int) (type_of "(if (< 3 5) 10 20)");
+        assert_equal (Some Int) (type_of "(if (= 3 5) 10 20)");
+        assert_equal None (type_of "(if (< true 5) 383838 20)");
+        assert_equal (Some Int) (type_of "(if true (if true 23 432) 9)");
+        assert_equal None (type_of "(if true (if false 1 true) 3)"));
+
+      "Conditionals with variable bindings" >:: (fun _ ->
+        let gamma = T.add_type_binding "x" Bool T.empty_tenv in
+        let gamma = T.add_type_binding "y" Int gamma in
+        let gamma = T.add_type_binding "z" Int gamma in
+        assert_equal (Some Int) (T.typeof gamma (If (Id "x", Id "y", Id "z")));
+        assert_equal None (T.typeof gamma (If (Id "y", Id "y", Id "z")));
+        assert_equal None (T.typeof gamma (If (Id "x", Id "x", Id "z"))));
+        
+      "Conditionals with compound types returned" >:: (fun _ ->
+        let gamma = T.add_type_binding "x" (Lst Int) T.empty_tenv in
+        let gamma = T.add_type_binding "y" (Lst Int) gamma in
+        let gamma = T.add_type_binding "z" (Lst Bool) gamma in
+
+        assert_equal (Some (Lst Int)) (T.typeof gamma (If (True, Id "x", Id "y")));
+        assert_equal None (T.typeof gamma (If (True, Id "x", Id "z")));
+        
+        )
+  ]
+  
+  let type_check_full_tests = [
+    "typecheck_primative types" >:: (fun _ ->
+      assert_equal true (T.typecheck T.empty_tenv (Lit 5) Int);
+      assert_equal true (T.typecheck T.empty_tenv True Bool);
+      assert_equal true (T.typecheck T.empty_tenv False Bool);
+      assert_equal true (T.typecheck T.empty_tenv (Atomic "hello") Atom);
+      
+      (*Testing incorrect expected types*)
+      assert_equal false (T.typecheck T.empty_tenv (Lit 5) Bool);
+      assert_equal false (T.typecheck T.empty_tenv True Int);
+      assert_equal false (T.typecheck T.empty_tenv (Atomic "hello") Int);
+      
+      
+      (*Testing expressions with no valid type*)
+      assert_equal false (T.typecheck T.empty_tenv (Binop(Plus, True, Lit 1)) Int);
+      assert_equal false (T.typecheck T.empty_tenv (Id "x" ) Int);
+      assert_equal false (T.typecheck T.empty_tenv (If (True, Lit 1, False)) Int);
+      
+      
+      (*Testing type checking with env bindings*)
+      let gamma = T.add_type_binding "x" Int T.empty_tenv in
+      assert_equal true (T.typecheck gamma (Id "x") Int);
+      assert_equal false (T.typecheck gamma (Id "x") Bool);
+      assert_equal false (T.typecheck gamma (Id "y") Int));
+
+      (*Testing compound types interactions*)
+      "Typechecker compoud types" >:: (fun _ ->
+        assert_equal true (T.typecheck T.empty_tenv (Pair (Lit 1, True)) (Prod (Int,Bool)));
+        assert_equal false (T.typecheck T.empty_tenv (Pair (Lit 1, True)) (Prod (Bool,Int)));
+        assert_equal true (T.typecheck T.empty_tenv (List (Int,[])) (Lst Int));
+        assert_equal false (T.typecheck T.empty_tenv (List (Int,[])) (Lst Bool));
+
+        assert_equal true (T.typecheck T.empty_tenv (Left (Lit 1,Bool)) (Either(Int,Bool))));
+
+        
+      (* Function type equality *)
+      "Function type equality" >:: (fun _ ->
+        let f = Fun ("f", "x", Int, Bool, True) in
+        assert_equal true (T.typecheck T.empty_tenv f (Arrow(Int,Bool)));
+        assert_equal false (T.typecheck T.empty_tenv f (Arrow(Bool,Bool)));
+        assert_equal false (T.typecheck T.empty_tenv f (Arrow(Int,Int)));
+        
+        let g = Fun ("g", "x", Int, Int, Id "x") in
+        assert_equal true(T.typecheck T.empty_tenv (App (g,Lit 5)) Int);
+        assert_equal false (T.typecheck T.empty_tenv (App (g, True)) Int);
+        assert_equal false (T.typecheck T.empty_tenv (App (g, Lit 5)) Bool);
+
+        (*type checking nested types*)
+        let e = List (Prod (Int,Bool), [Pair (Lit 1, True)]) in
+        assert_equal true (T.typecheck T.empty_tenv e (Lst (Prod (Int, Bool))));
+        assert_equal false (T.typecheck T.empty_tenv e (Lst (Prod (Int,Int)))));
 
   ]
-  let tests = tests1 @ type_check_tests
+  
+        
+        
+        
+
+        
+        
+         
+      
+
+
+    
+  let tests = tests1 @ type_check_tests @ bop_tests @ conditionals_test @ type_check_full_tests
 end
 
   
