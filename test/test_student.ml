@@ -322,7 +322,7 @@ module InterpTester (I : Spec.Interp) : Tests = struct
     | None -> None
     | Some e -> Option.map I.string_of_value (I.interpret I.empty_env e)
  
-  let tests = [
+  let test_basic = [
     (* Testing Lookup in an empty env*)
     "empty env lookup" >:: (fun _ ->
       assert_equal None (I.lookup_binding "bhsbsbhs" I.empty_env));
@@ -332,5 +332,89 @@ module InterpTester (I : Spec.Interp) : Tests = struct
       assert_equal None (I.lookup_binding "bhsbsbhs" I.empty_env);
       assert_equal None (I.lookup_binding "xyz" I.empty_env));
   ]
+  (*Heper fucntion to obtain the tuntime valu of a valid expression*)
+  (**[get_value e] returns runtime value of e*)
+  let get_value e = match
+  I.interpret I.empty_env e with
+  | Some v -> v
+  | None -> assert_failure "Expected a runtime value"
+
+  (** [eval_expr env e] evaluts ast expression e and converts it to a string*)
+  let eval_expr env e = Option.map I.string_of_value (I.interpret env e)
+    
+  (** [assert_value env e expected] comapredes printyed runtime value e with expected ast] *)
+  let assert_value env e expected = 
+    match eval_expr env e with
+    | Some printed -> 
+      assert_equal (Some expected) (Parse.expr_of_string_err printed)
+    | None -> assert_failure "Expected a runtime value"
+  (* Test variable lookup during interpretation*)
+  let variable_tests = [
+    "bound variable" >:: (fun _ ->
+      let env = I.add_binding "x" (get_value (Lit 20)) I.empty_env in
+      assert_equal (Some "20") (Option.map I.string_of_value (I.interpret env (Id "x")));
+      
+      (*Testing unbounded variable*)
+      assert_equal None (I.interpret I.empty_env (Id "y"));
+      assert_equal None (I.interpret env (Id "y")));
+
+      "multiple variables stress test" >:: (fun _ ->
+        let env = I.add_binding "x" (get_value (Lit 20)) I.empty_env in
+        let env = I.add_binding "y" (get_value True) env in
+
+        assert_equal (Some "20") (Option.map I.string_of_value (I.interpret env (Id "x")));
+        assert_equal (Some "true") (Option.map I.string_of_value (I.interpret env (Id "y")));
+        
+      );
+      "testing variable shadowing: changing vlaue associated to bindi" >:: (fun _ ->
+        let env = I.add_binding "x" (get_value (Lit 20)) I.empty_env in
+        let env = I.add_binding "x" (get_value False) env in
+        let env = I.add_binding "y" (get_value (Lit 50)) env in
+
+
+        assert_equal (Some "false") (Option.map I.string_of_value (I.interpret env (Id "x")));
+        assert_equal (Some "50") (Option.map I.string_of_value (I.interpret env (Id "y"))); 
+        
+        );
+        "atom_variable" >:: (fun _ ->
+      let env = I.add_binding "x" (get_value (Atomic ("hello world cse305"))) I.empty_env in
+      assert_equal (Some "`hello world cse305") (Option.map I.string_of_value (I.interpret env (Id "x"))))
+      
+  ]
+  (* Test binary operations *)
+  let conditional_tests = [
+    (*Each branch test*)
+    "Conditional branches" >:: (fun _ ->
+      assert_equal (Some "10") (eval_expr I.empty_env (If (True, Lit 10, Lit 20)));
+      assert_equal (Some "20") (eval_expr I.empty_env (If (False, Lit 10, Lit 20)));
+      
+      (*Unslected braches not evaluted*)
+      assert_equal (Some "30") (eval_expr I.empty_env (If (True, Lit 30, Id "x")));
+      assert_equal (Some "190") (eval_expr I.empty_env (If (False, Id "x", Lit 190)));
+    
+    (*Testing invalid conditions and selected branches*)
+    let cases = [
+      If (Lit 1, Lit 10, Lit 20);
+      If (Atomic "cailan", Lit 10, Lit 20);
+      If (Id "x", Lit 10, Lit 20);
+      If (True, Id "x", Lit 20);
+      If (False, Lit 10, Id "x");
+    ] in
+    
+    List.iter (fun e -> assert_equal None (I.interpret I.empty_env e)) cases);
+    
+  "Nested conditionals" >:: (fun _ ->
+    let e = If (Binop (Lt, Lit 1, Lit 5), If (False, Lit 10, Lit 20), Lit 25) in
+    let env = I.add_binding "x" (get_value True) I.empty_env in
+    let env = I.add_binding "y" (get_value (Lit 5)) env in
+    assert_equal (Some "20") (eval_expr I.empty_env e);
+    assert_equal (Some "5") (eval_expr env (If (Id "x",Id "y", Lit 0))));
+  ]
+
+  (*Nested conditions testing*)
+  
+  (* Test variable lookup during interpretation *)
+
+  let tests = test_basic @ variable_tests @ conditional_tests
 
 end

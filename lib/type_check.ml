@@ -103,5 +103,6 @@ let rec typeof gamma e = match e with
   
 
 
+
 (*Logic is alreayd built in typeof so all we have to do is call type of*)
 let typecheck gamma e t = typeof gamma e = Some t

@@ -293,9 +293,6 @@ module TypeTester (T : Spec.TypeCheck) : Tests = struct
         assert_equal true (T.typecheck T.empty_tenv e (Lst (Prod (Int, Bool))));
         assert_equal false (T.typecheck T.empty_tenv e (Lst (Prod (Int,Int)))));
 
-
-
-
   ]
   
         
@@ -325,7 +322,7 @@ module InterpTester (I : Spec.Interp) : Tests = struct
     | None -> None
     | Some e -> Option.map I.string_of_value (I.interpret I.empty_env e)
  
-  let tests = [
+  let test_basic = [
     (* Testing Lookup in an empty env*)
     "empty env lookup" >:: (fun _ ->
       assert_equal None (I.lookup_binding "bhsbsbhs" I.empty_env));
@@ -335,5 +332,221 @@ module InterpTester (I : Spec.Interp) : Tests = struct
       assert_equal None (I.lookup_binding "bhsbsbhs" I.empty_env);
       assert_equal None (I.lookup_binding "xyz" I.empty_env));
   ]
+  (*Heper fucntion to obtain the tuntime valu of a valid expression*)
+  (**[get_value e] returns runtime value of e*)
+  let get_value e = match
+  I.interpret I.empty_env e with
+  | Some v -> v
+  | None -> assert_failure "Expected a runtime value"
+
+  (** [eval_expr env e] evaluts ast expression e and converts it to a string*)
+  let eval_expr env e = Option.map I.string_of_value (I.interpret env e)
+    
+  (** [assert_value env e expected] comapredes printyed runtime value e with expected ast] *)
+  let assert_value env e expected = 
+    match eval_expr env e with
+    | Some printed -> 
+      assert_equal (Some expected) (Parse.expr_of_string_err printed)
+    | None -> assert_failure "Expected a runtime value"
+  (* Test variable lookup during interpretation*)
+  let variable_tests = [
+    "bound variable" >:: (fun _ ->
+      let env = I.add_binding "x" (get_value (Lit 20)) I.empty_env in
+      assert_equal (Some "20") (Option.map I.string_of_value (I.interpret env (Id "x")));
+      
+      (*Testing unbounded variable*)
+      assert_equal None (I.interpret I.empty_env (Id "y"));
+      assert_equal None (I.interpret env (Id "y")));
+
+      "multiple variables stress test" >:: (fun _ ->
+        let env = I.add_binding "x" (get_value (Lit 20)) I.empty_env in
+        let env = I.add_binding "y" (get_value True) env in
+
+        assert_equal (Some "20") (Option.map I.string_of_value (I.interpret env (Id "x")));
+        assert_equal (Some "true") (Option.map I.string_of_value (I.interpret env (Id "y")));
+        
+      );
+      "testing variable shadowing: changing vlaue associated to bindi" >:: (fun _ ->
+        let env = I.add_binding "x" (get_value (Lit 20)) I.empty_env in
+        let env = I.add_binding "x" (get_value False) env in
+        let env = I.add_binding "y" (get_value (Lit 50)) env in
+
+
+        assert_equal (Some "false") (Option.map I.string_of_value (I.interpret env (Id "x")));
+        assert_equal (Some "50") (Option.map I.string_of_value (I.interpret env (Id "y"))); 
+        
+        );
+        "atom_variable" >:: (fun _ ->
+      let env = I.add_binding "x" (get_value (Atomic ("hello world cse305"))) I.empty_env in
+      assert_equal (Some "`hello world cse305") (Option.map I.string_of_value (I.interpret env (Id "x"))))
+      
+  ]
+  (* Test binary operations *)
+  let conditional_tests = [
+    (*Each branch test*)
+    "Conditional branches" >:: (fun _ ->
+      assert_equal (Some "10") (eval_expr I.empty_env (If (True, Lit 10, Lit 20)));
+      assert_equal (Some "20") (eval_expr I.empty_env (If (False, Lit 10, Lit 20)));
+      
+      (*Unslected braches not evaluted*)
+      assert_equal (Some "30") (eval_expr I.empty_env (If (True, Lit 30, Id "x")));
+      assert_equal (Some "190") (eval_expr I.empty_env (If (False, Id "x", Lit 190)));
+    
+    (*Testing invalid conditions and selected branches*)
+    let cases = [
+      If (Lit 1, Lit 10, Lit 20);
+      If (Atomic "cailan", Lit 10, Lit 20);
+      If (Id "x", Lit 10, Lit 20);
+      If (True, Id "x", Lit 20);
+      If (False, Lit 10, Id "x");
+    ] in
+    
+    List.iter (fun e -> assert_equal None (I.interpret I.empty_env e)) cases);
+    
+  "Nested conditionals" >:: (fun _ ->
+    let e = If (Binop (Lt, Lit 1, Lit 5), If (False, Lit 10, Lit 20), Lit 25) in
+    let env = I.add_binding "x" (get_value True) I.empty_env in
+    let env = I.add_binding "y" (get_value (Lit 5)) env in
+    assert_equal (Some "20") (eval_expr I.empty_env e);
+    assert_equal (Some "5") (eval_expr env (If (Id "x",Id "y", Lit 0))));
+    
+  ]
+  let list_tests = [
+  (* Test empty lists and their annotations *)
+  "empty_lists" >:: (fun _ ->
+    List.iter (fun t ->
+      assert_value I.empty_env (List (t, [])) (List (t, []))
+    ) [Int; Bool; Atom; Lst Int]);
+
+  (* Test list element evaluation and ordering *)
+  "nonempty_lists" >:: (fun _ ->
+    assert_value I.empty_env
+      (List (Int, [Lit 1; Binop (Plus, Lit 1, Lit 1); Lit 3]))
+      (List (Int, [Lit 1; Lit 2; Lit 3]));
+
+    assert_value I.empty_env
+      (List (Bool, [True; False]))
+      (List (Bool, [True; False])));
+
+  (* Test nested lists *)
+  "nested_lists" >:: (fun _ ->
+    let e = List (Lst Int, [List (Int, [Lit 1]); List (Int, [])]) in
+    assert_value I.empty_env e e);
+
+  (* Test cons with empty and nonempty lists *)
+  "valid_cons" >:: (fun _ ->
+    assert_value I.empty_env
+      (Cons (Lit 1, List (Int, [])))
+      (List (Int, [Lit 1]));
+
+    assert_value I.empty_env
+      (Cons (Lit 1, List (Int, [Lit 2; Lit 3])))
+      (List (Int, [Lit 1; Lit 2; Lit 3]));
+
+    assert_value I.empty_env
+      (Cons (Lit 1, Cons (Lit 2, List (Int, []))))
+      (List (Int, [Lit 1; Lit 2])));
+
+  (* Ensure the evaluator does not perform static type checking *)
+  "list_runtime_semantics" >:: (fun _ ->
+    assert_value I.empty_env
+      (List (Int, [True; Lit 1]))
+      (List (Int, [True; Lit 1]));
+
+    assert_value I.empty_env
+      (Cons (True, List (Int, [Lit 1])))
+      (List (Int, [True; Lit 1])));
+
+  (* Test failed list element evaluation and invalid cons *)
+  "invalid_lists_and_cons" >:: (fun _ ->
+    let cases = [
+      List (Int, [Id "x"; Lit 1]);
+      List (Int, [Lit 1; Id "x"; Lit 2]);
+      List (Int, [Lit 1; Id "x"]);
+      Cons (Lit 1, Lit 2);
+      Cons (Id "x", List (Int, []));
+      Cons (Lit 1, Id "x");
+      Cons (Lit 1, List (Int, [Id "x"]));
+    ] in
+    List.iter (fun e ->
+      assert_equal None (I.interpret I.empty_env e)
+    ) cases);
+
+  (* Test empty and nonempty match branches *)
+  "list_match_branches" >:: (fun _ ->
+    assert_equal (Some "0")
+      (eval_expr I.empty_env
+        (MatchList (List (Int, []), Lit 0, "h", "t", Id "h")));
+
+    assert_equal (Some "5")
+      (eval_expr I.empty_env
+        (MatchList (List (Int, [Lit 5]), Lit 0, "h", "t", Id "h"))));
+
+  (* Test tail bindings and annotation preservation *)
+  "list_match_tail" >:: (fun _ ->
+    assert_value I.empty_env
+      (MatchList (List (Int, [Lit 1; Lit 2; Lit 3]),
+        List (Int, []), "h", "t", Id "t"))
+      (List (Int, [Lit 2; Lit 3]));
+
+    assert_value I.empty_env
+      (MatchList (List (Bool, [True]),
+        List (Bool, []), "h", "t", Id "t"))
+      (List (Bool, [])));
+
+  (* Test that only the selected branch is evaluated *)
+  "list_match_lazy_evaluation" >:: (fun _ ->
+    assert_equal (Some "0")
+      (eval_expr I.empty_env
+        (MatchList (List (Int, []), Lit 0, "h", "t", Id "missing")));
+
+    assert_equal (Some "5")
+      (eval_expr I.empty_env
+        (MatchList (List (Int, [Lit 5]), Id "missing", "h", "t", Id "h"))));
+
+  (* Test invalid scrutinees, branch failures and scope *)
+  "invalid_list_matches" >:: (fun _ ->
+    let cases = [
+      MatchList (Lit 1, Lit 0, "h", "t", Id "h");
+      MatchList (Id "x", Lit 0, "h", "t", Id "h");
+      MatchList (List (Int, []), Id "h", "h", "t", Lit 1);
+      MatchList (List (Int, []), Id "t", "h", "t", Lit 1);
+      MatchList (List (Int, [Lit 1]), Lit 0, "h", "t", Id "missing");
+      MatchList (List (Int, []), Id "missing", "h", "t", Lit 1);
+    ] in
+    List.iter (fun e ->
+      assert_equal None (I.interpret I.empty_env e)
+    ) cases);
+
+  (* Test shadowing and preservation of outer bindings *)
+  "list_match_shadowing" >:: (fun _ ->
+    let env = I.add_binding "h" (get_value (Lit 100)) I.empty_env in
+    let env = I.add_binding "t" (get_value (Lit 200)) env in
+
+    assert_equal (Some "5")
+      (eval_expr env
+        (MatchList (List (Int, [Lit 5]), Lit 0, "h", "t", Id "h")));
+
+    assert_value env
+      (MatchList (List (Int, [Lit 5; Lit 6]),
+        List (Int, []), "h", "t", Id "t"))
+      (List (Int, [Lit 6]));
+
+    assert_equal (Some "100") (eval_expr env (Id "h"));
+    assert_equal (Some "200") (eval_expr env (Id "t")));
+
+  (* Test using both head and tail bindings *)
+  "list_match_reconstruction" >:: (fun _ ->
+    let e = List (Int, [Lit 1; Lit 2; Lit 3]) in
+    assert_value I.empty_env
+      (MatchList (e, List (Int, []), "h", "t",
+        Cons (Id "h", Id "t")))
+      e);
+]
+  (*Nested conditions testing*)
+  
+  (* Test variable lookup during interpretation *)
+
+  let tests = test_basic @ variable_tests @ conditional_tests @ list_tests
 
 end
